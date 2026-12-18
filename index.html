@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050814">
+<title>Фармакология C-137 — Межпространственный Тест</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --portal-green:#97ce4c;
+    --toxic:#39FF14;
+    --morty-yellow:#f4d03f;
+    --rick-blue:#5dade2;
+    --dark:#0a0e27;
+    --darker:#050814;
+    --correct:#39FF14;
+    --wrong:#ff4757;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-behavior:smooth; }
+  html, body { overflow-x:hidden; width:100%; }
+  body {
+    font-family:'Orbitron', sans-serif;
+    background:var(--darker);
+    color:#fff;
+    min-height:100vh;
+    min-height:100dvh;
+    padding-top:var(--safe-top);
+    padding-bottom:var(--safe-bottom);
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+
+  .stars {
+    position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(2px 2px at 20% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 60% 70%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 80% 10%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 80%, #fff, transparent),
+      radial-gradient(2px 2px at 90% 50%, #fff, transparent),
+      radial-gradient(1px 1px at 10% 60%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 50% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 90%, #fff, transparent),
+      #050814;
+    background-size: 200% 200%;
+    animation: starMove 60s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes starMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 200% 200%; }
+  }
+
+  .cursor-portal {
+    position:fixed; width:40px; height:40px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--toxic) 0%, transparent 70%);
+    pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+    mix-blend-mode:screen;
+    box-shadow:0 0 30px var(--toxic);
+    display:none;
+  }
+  @media (hover:hover) and (pointer:fine) {
+    .cursor-portal { display:block; }
+    body { cursor:crosshair; }
+  }
+
+  .container {
+    max-width:1000px;
+    margin:0 auto;
+    padding:15px;
+    position:relative;
+    z-index:1;
+  }
+
+  header {
+    text-align:center;
+    padding:30px 10px 20px;
+    margin-bottom:20px;
+  }
+
+  .title {
+    font-family:'Bangers', cursive;
+    font-size:clamp(32px, 9vw, 80px);
+    color:var(--portal-green);
+    text-shadow:0 0 20px var(--toxic), 3px 3px 0 #000;
+    letter-spacing:2px;
+    margin-bottom:10px;
+    line-height:1.1;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+  }
+
+  .subtitle {
+    font-size:clamp(13px, 3.5vw, 18px);
+    color:var(--morty-yellow);
+    text-shadow:0 0 10px var(--morty-yellow);
+    padding:0 10px;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+  }
+
+  .stats {
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:10px;
+    margin-bottom:20px;
+  }
+
+  .stat-box {
+    background:linear-gradient(135deg, rgba(151,206,76,.1), rgba(5,8,20,.8));
+    border:2px solid var(--portal-green);
+    border-radius:12px;
+    padding:12px 8px;
+    text-align:center;
+    box-shadow:0 0 15px rgba(151,206,76,.2);
+  }
+
+  .stat-label {
+    font-size:clamp(9px, 2.5vw, 12px);
+    color:#aaa;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:6px;
+  }
+
+  .stat-value {
+    font-family:'Press Start 2P', monospace;
+    font-size:clamp(18px, 5vw, 32px);
+    color:var(--toxic);
+    text-shadow:0 0 10px var(--toxic);
+  }
+
+  .progress-container {
+    background:rgba(0,0,0,.5);
+    border:2px solid var(--portal-green);
+    border-radius:20px;
+    height:30px;
+    margin-bottom:20px;
+    overflow:hidden;
+    position:relative;
+  }
+
+  .progress-bar {
+    height:100%;
+    background:linear-gradient(90deg, var(--toxic), var(--portal-green));
+    width:0%;
+    transition:width .5s;
+    box-shadow:0 0 20px var(--toxic);
+  }
+
+  .progress-text {
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Press Start 2P', monospace;
+    font-size:clamp(9px, 2.5vw, 12px);
+    color:#fff;
+    text-shadow:2px 2px 0 #000;
+  }
+
+  .quiz-card {
+    background:linear-gradient(135deg, rgba(10,14,39,.95), rgba(5,8,20,.95));
+    border:3px solid var(--portal-green);
+    border-radius:18px;
+    padding:25px 20px;
+    box-shadow:0 0 30px rgba(151,206,76,.3);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .quiz-card::before {
+    content:'';
+    position:absolute;
+    top:-50%;
+    left:-50%;
+    width:200%;
+    height:200%;
+    background:conic-gradient(from 0deg, transparent, var(--toxic), transparent);
+    opacity:.08;
+    animation:spin 8s linear infinite;
+    pointer-events:none;
+  }
+
+  .category-badge {
+    display:inline-block;
+    padding:5px 12px;
+    background:rgba(93,173,226,.15);
+    border:1px solid var(--rick-blue);
+    border-radius:20px;
+    font-size:clamp(10px, 2.5vw, 12px);
+    color:var(--rick-blue);
+    margin-bottom:15px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+  }
+
+  .question-number {
+    font-family:'Press Start 2P', monospace;
+    font-size:clamp(11px, 3vw, 14px);
+    color:var(--morty-yellow);
+    margin-bottom:15px;
+    text-shadow:0 0 10px var(--morty-yellow);
+  }
+
+  .question-text {
+    font-size:clamp(15px, 4vw, 20px);
+    line-height:1.6;
+    margin-bottom:25px;
+    color:#fff;
+    position:relative;
+    z-index:1;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+    hyphens:auto;
+    -webkit-hyphens:auto;
+  }
+
+  .answers {
+    display:grid;
+    gap:12px;
+    position:relative;
+    z-index:1;
+  }
+
+  .answer-btn {
+    background:rgba(10,14,39,.85);
+    border:2px solid #444;
+    border-radius:12px;
+    padding:14px 16px;
+    text-align:left;
+    font-size:clamp(13px, 3.5vw, 16px);
+    color:#fff;
+    cursor:pointer;
+    transition:all .3s;
+    position:relative;
+    overflow:hidden;
+    font-family:'Orbitron', sans-serif;
+    line-height:1.5;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+    hyphens:auto;
+    -webkit-hyphens:auto;
+    min-height:48px;
+    display:flex;
+    align-items:center;
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    border-color:var(--toxic);
+    background:rgba(57,255,20,.1);
+    transform:translateX(5px);
+    box-shadow:0 0 15px rgba(57,255,20,.3);
+  }
+
+  .answer-btn:active:not(:disabled) {
+    transform:scale(0.98);
+  }
+
+  .answer-btn:disabled { cursor:not-allowed; }
+
+  .answer-btn.correct {
+    border-color:var(--correct);
+    background:rgba(57,255,20,.25);
+    box-shadow:0 0 25px var(--correct);
+    animation:pulse .5s;
+  }
+
+  .answer-btn.wrong {
+    border-color:var(--wrong);
+    background:rgba(255,71,87,.25);
+    box-shadow:0 0 25px var(--wrong);
+    animation:shake .5s;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.03); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform:translateX(0); }
+    25% { transform:translateX(-8px); }
+    75% { transform:translateX(8px); }
+  }
+
+  .feedback {
+    margin-top:20px;
+    padding:15px;
+    border-radius:12px;
+    text-align:center;
+    font-size:clamp(14px, 3.5vw, 18px);
+    font-weight:700;
+    display:none;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+    line-height:1.5;
+  }
+
+  .feedback.show { display:block; animation:fadeIn .5s; }
+
+  .feedback.correct {
+    background:rgba(57,255,20,.15);
+    border:2px solid var(--correct);
+    color:var(--correct);
+    text-shadow:0 0 10px var(--correct);
+  }
+
+  .feedback.wrong {
+    background:rgba(255,71,87,.15);
+    border:2px solid var(--wrong);
+    color:var(--wrong);
+    text-shadow:0 0 10px var(--wrong);
+  }
+
+  .feedback .correct-answer {
+    display:block;
+    margin-top:10px;
+    color:#fff;
+    font-size:clamp(13px, 3.2vw, 16px);
+    text-shadow:none;
+    font-weight:400;
+  }
+
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(15px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .next-btn {
+    margin-top:20px;
+    padding:14px 30px;
+    background:var(--toxic);
+    color:#000;
+    border:none;
+    border-radius:10px;
+    font-family:'Orbitron', sans-serif;
+    font-weight:700;
+    font-size:clamp(13px, 3.5vw, 16px);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    cursor:pointer;
+    transition:all .3s;
+    display:none;
+    width:100%;
+    min-height:50px;
+  }
+
+  .next-btn.show { display:block; }
+
+  .next-btn:hover {
+    background:var(--morty-yellow);
+    transform:scale(1.02);
+    box-shadow:0 0 20px var(--morty-yellow);
+  }
+
+  .next-btn:active { transform:scale(0.98); }
+
+  .final-screen {
+    text-align:center;
+    padding:40px 15px;
+    display:none;
+  }
+
+  .final-screen.show { display:block; }
+
+  .final-title {
+    font-family:'Bangers', cursive;
+    font-size:clamp(36px, 10vw, 60px);
+    color:var(--portal-green);
+    text-shadow:0 0 25px var(--toxic), 3px 3px 0 #000;
+    margin-bottom:25px;
+    line-height:1.1;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+  }
+
+  .final-score {
+    font-family:'Press Start 2P', monospace;
+    font-size:clamp(28px, 8vw, 48px);
+    color:var(--toxic);
+    text-shadow:0 0 20px var(--toxic);
+    margin-bottom:20px;
+  }
+
+  .final-message {
+    font-size:clamp(14px, 3.5vw, 20px);
+    color:#fff;
+    margin-bottom:30px;
+    line-height:1.6;
+    padding:0 10px;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+  }
+
+  .restart-btn {
+    padding:16px 30px;
+    background:var(--toxic);
+    color:#000;
+    border:none;
+    border-radius:12px;
+    font-family:'Orbitron', sans-serif;
+    font-weight:700;
+    font-size:clamp(14px, 3.5vw, 18px);
+    text-transform:uppercase;
+    letter-spacing:2px;
+    cursor:pointer;
+    transition:all .3s;
+    width:100%;
+    max-width:400px;
+    min-height:55px;
+  }
+
+  .restart-btn:hover {
+    background:var(--morty-yellow);
+    transform:scale(1.03);
+    box-shadow:0 0 30px var(--morty-yellow);
+  }
+
+  .restart-btn:active { transform:scale(0.97); }
+
+  .portal-mini {
+    width:100px; height:100px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 30% 30%, #fff 0%, transparent 10%),
+      conic-gradient(from 0deg, #97ce4c, #39FF14, #7fbf3f, #c5e84d, #97ce4c);
+    animation:spin 4s linear infinite;
+    box-shadow:0 0 40px var(--toxic), 0 0 80px var(--portal-green);
+    margin:0 auto 25px;
+    position:relative;
+  }
+  .portal-mini::before {
+    content:''; position:absolute; inset:15px;
+    border-radius:50%;
+    background:radial-gradient(circle, #000 0%, #0a1a05 70%);
+    animation:spin 8s linear infinite reverse;
+  }
+  .portal-mini::after {
+    content:'C-137'; position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Press Start 2P', monospace;
+    font-size:12px; color:var(--toxic);
+    text-shadow:0 0 8px var(--toxic);
+    z-index:2;
+  }
+
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  @media (max-width: 480px) {
+    .container { padding:10px; }
+    header { padding:20px 5px 15px; }
+    .quiz-card { padding:20px 15px; border-radius:15px; }
+    .stats { gap:6px; }
+    .stat-box { padding:10px 5px; border-radius:10px; }
+    .answer-btn { padding:12px 14px; border-radius:10px; }
+    .portal-mini { width:80px; height:80px; }
+    .portal-mini::after { font-size:10px; }
+  }
+
+  @media (min-width: 768px) {
+    .container { padding:25px; }
+    .quiz-card { padding:40px; }
+    .answer-btn:hover:not(:disabled) { transform:translateX(10px); }
+  }
+
+  @media (min-width: 1024px) {
+    .stats { gap:20px; }
+    .answers { gap:15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="cursor-portal" id="cursor"></div>
+
+<div class="container">
+  <header>
+    <h1 class="title">ФАРМАКОЛОГИЯ C-137</h1>
+    <p class="subtitle">🧪 Межпространственный Тест Знаний 🧪</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-label">Очки</div>
+      <div class="stat-value" id="score">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Верно</div>
+      <div class="stat-value" id="correct">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Ошибки</div>
+      <div class="stat-value" id="wrong">0</div>
+    </div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="progress-text" id="progressText">0 / 0</div>
+  </div>
+
+  <div id="quizContainer">
+    <div class="quiz-card">
+      <div class="category-badge" id="category"></div>
+      <div class="question-number" id="questionNumber"></div>
+      <div class="question-text" id="questionText"></div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+    </div>
+  </div>
+
+  <div class="final-screen" id="finalScreen">
+    <div class="portal-mini"></div>
+    <h2 class="final-title">ТЕСТ ЗАВЕРШЁН!</h2>
+    <div class="final-score" id="finalScore"></div>
+    <div class="final-message" id="finalMessage"></div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 Пройти заново</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // 1.1 ФАРМАКОКИНЕТИКА
+  {category:"Фармакокинетика", question:"Вещества или их комбинации, применяемые в медицине и проникающие в органы и ткани, — это лекарственные:", correct:"препараты", wrong:["вещества","соединения","элементы"]},
+  {category:"Фармакокинетика", question:"При этиотропной терапии действие лекарственных средств направлено на:", correct:"устранение причины болезни", wrong:["устранение симптомов","патогенетические механизмы","профилактику осложнений"]},
+  {category:"Фармакокинетика", question:"При патогенетической терапии действие лекарственных средств направлено на:", correct:"патогенетические механизмы болезни", wrong:["устранение причины болезни","устранение симптомов","профилактику рецидивов"]},
+  {category:"Фармакокинетика", question:"При симптоматической терапии действие лекарственных средств направлено на:", correct:"устранение отдельных проявлений болезни", wrong:["устранение причины болезни","патогенетические механизмы","профилактику осложнений"]},
+  {category:"Фармакокинетика", question:"Эндобиотики — это:", correct:"аналоги естественных метаболитов организма", wrong:["природные соединения из растений","синтетические вещества","чужеродные для организма соединения"]},
+  {category:"Фармакокинетика", question:"Свойствами ксенобиотиков обладают:", correct:"природные и синтетические соединения, не имеющие аналогов в организме", wrong:["аналоги естественных метаболитов","только синтетические вещества","только природные соединения"]},
+  {category:"Фармакокинетика", question:"Основной механизм всасывания лекарственных средств — это:", correct:"простая диффузия", wrong:["активный транспорт","фильтрация","пиноцитоз"]},
+  {category:"Фармакокинетика", question:"При пассивной диффузии лекарственные средства проникают через мембраны:", correct:"по градиенту концентрации", wrong:["против градиента концентрации","с затратой энергии","с помощью переносчиков"]},
+  {category:"Фармакокинетика", question:"Путем фильтрации через поры всасываются:", correct:"мелкие нейтральные гидрофильные молекулы", wrong:["крупные липофильные молекулы","ионизированные соединения","белковые молекулы"]},
+  {category:"Фармакокинетика", question:"Часть дозы лекарственного средства, поступающая в кровь и биофазу циторецепторов, — это:", correct:"биодоступность", wrong:["терапевтическая доза","токсическая концентрация","объем распределения"]},
+  {category:"Фармакокинетика", question:"Биодоступность — это:", correct:"количество лекарственного средства, поступившего в системную циркуляцию, по отношению к введенной дозе", wrong:["объем жидких сред, в которых распределено вещество","скорость метаболизма в печени","период полувыведения из организма"]},
+  {category:"Фармакокинетика", question:"Биодоступность достигает 100% при введении лекарственных средств:", correct:"в вену", wrong:["под кожу","внутрь","в мышцу"]},
+  {category:"Фармакокинетика", question:"Гликопротеин Р — это:", correct:"белок обратного (эффлюксного) выброса лекарственных средств", wrong:["рецептор на поверхности клеток","фермент биотрансформации","транспортный белок плазмы"]},
+  {category:"Фармакокинетика", question:"Пресистемная элиминация лекарственных средств — это:", correct:"инактивация в слизистой оболочке тонкой кишки и печени при первом пассаже", wrong:["выведение через почки","метаболизм в легких","экскреция с желчью"]},
+  {category:"Фармакокинетика", question:"Сублингвально принимают лекарственные средства:", correct:"липофильные", wrong:["гидрофильные","ионизированные","крупные молекулы"]},
+  {category:"Фармакокинетика", question:"Под кожу вводят стерильные:", correct:"изотонические водные растворы", wrong:["гипертонические растворы","масляные растворы","суспензии"]},
+  {category:"Фармакокинетика", question:"При введении в артерии лекарственные средства оказывают преимущественно:", correct:"местное действие на пораженный орган", wrong:["резорбтивное действие","системное действие","рефлекторное действие"]},
+  {category:"Фармакокинетика", question:"При накожном пути введения лекарственные средства:", correct:"при введении в форме трансдермальной терапевтической системы оказывают длительное резорбтивное действие", wrong:["всегда оказывают только местное действие","не всасываются в системный кровоток","быстро метаболизируются в коже"]},
+  {category:"Фармакокинетика", question:"Истинный объем распределения — это:", correct:"реальный объем жидких сред организма, в которых распределено лекарственное средство", wrong:["общий объем крови","объем внеклеточной жидкости","объем внутриклеточной жидкости"]},
+  {category:"Фармакокинетика", question:"Очевидный (условный) объем распределения:", correct:"включает истинный объем распределения и объем распределения депонированной части дозы", wrong:["равен истинному объему распределения","всегда равен объему крови","не учитывает депонирование"]},
+  {category:"Фармакокинетика", question:"Лекарственные средства группы слабых кислот связываются в плазме с:", correct:"альбуминами", wrong:["глобулинами","фибриногеном","липопротеидами"]},
+  {category:"Фармакокинетика", question:"Лекарственные средства группы слабых оснований связываются в плазме с:", correct:"кислым α1-гликопротеином", wrong:["альбуминами","глобулинами","трансферрином"]},
+  {category:"Фармакокинетика", question:"Удаление лекарственных средств из организма — это:", correct:"энтерогепатическая циркуляция", wrong:["абсорбция","метаболизм","кумуляция"]},
+  {category:"Фармакокинетика", question:"Клиренс — это:", correct:"объем жидких сред организма, освобождающихся от лекарственного средства за единицу времени", wrong:["количество выведенного вещества","скорость метаболизма","период полувыведения"]},
+  {category:"Фармакокинетика", question:"Клиренс характеризует:", correct:"какой объем плазмы освобождается от лекарственного средства за единицу времени", wrong:["сколько вещества выведено за курс","скорость биотрансформации","общее количество вещества в организме"]},
+  {category:"Фармакокинетика", question:"Константа скорости элиминации — это:", correct:"доля лекарственного средства, удаляемая из организма за единицу времени", wrong:["абсолютное количество выведенного вещества","скорость всасывания","период полувыведения"]},
+  {category:"Фармакокинетика", question:"В клетках биотрансформация лекарственных средств происходит в:", correct:"гладком эндоплазматическом ретикулуме (ЭПР)", wrong:["митохондриях","лизосомах","ядре"]},
+  {category:"Фармакокинетика", question:"При биотрансформации лекарственных средств образуются продукты:", correct:"более полярные, чем исходное лекарственное средство", wrong:["менее полярные","идентичные исходному веществу","токсичнее исходного"]},
+  {category:"Фармакокинетика", question:"Полярные конъюгаты не образуются в реакции:", correct:"метилирования", wrong:["глюкуронирования","сульфатирования","ацетилирования"]},
+  {category:"Фармакокинетика", question:"Лекарственные средства, связанные с белками плазмы:", correct:"секретируются в проксимальных извитых канальцах почек", wrong:["фильтруются в клубочках","не выводятся из организма","метаболизируются в легких"]},
+
+  // 1.2 ФАРМАКОДИНАМИКА
+  {category:"Фармакодинамика", question:"Первичная фармакологическая реакция — это:", correct:"взаимодействие лекарственных средств с циторецепторами", wrong:["изменение функций органов","терапевтический эффект","побочное действие"]},
+  {category:"Фармакодинамика", question:"Вторичная фармакологическая реакция — это:", correct:"изменение метаболизма и функций клеток под влиянием лекарственных средств", wrong:["взаимодействие с циторецепторами","всасывание в кровь","выведение из организма"]},
+  {category:"Фармакодинамика", question:"Лекарственные средства с необратимым действием устанавливают с циторецепторами связь:", correct:"ковалентную", wrong:["водородную","ионную","вандерваальсову"]},
+  {category:"Фармакодинамика", question:"Аффинитет — это способность лекарственных средств:", correct:"связываться с циторецептором", wrong:["вызывать фармакологический эффект","метаболизироваться в печени","выводиться из организма"]},
+  {category:"Фармакодинамика", question:"Внутренняя активность — это способность лекарственных средств:", correct:"вызывать клеточный ответ, обусловленный функцией активированного циторецептора", wrong:["связываться с циторецептором","метаболизироваться в клетках","накапливаться в тканях"]},
+  {category:"Фармакодинамика", question:"Лекарственные средства с максимальной внутренней активностью — это:", correct:"полные агонисты", wrong:["частичные агонисты","антагонисты","агонисты-антагонисты"]},
+  {category:"Фармакодинамика", question:"Лекарственные средства, обладающие аффинитетом к циторецепторам, но лишенные внутренней активности, — это:", correct:"антагонисты", wrong:["полные агонисты","частичные агонисты","ингибиторы"]},
+  {category:"Фармакодинамика", question:"Внутри клеток локализованы циторецепторы:", correct:"протеинкиназы и регуляторы транскрипции", wrong:["ионных каналов","ассоциированные с G-белками","тирозинкиназные"]},
+  {category:"Фармакодинамика", question:"При активации циторецепторов-протеинкиназ:", correct:"фосфорилируются белки клеток", wrong:["изменяется проницаемость мембран","активируется аденилатциклаза","синтезируются протеины"]},
+  {category:"Фармакодинамика", question:"Аденилатциклаза:", correct:"катализирует образование цАМФ", wrong:["активирует протеинкиназу С","катализирует гидролиз фосфатидилинозитолдифосфата","синтезирует АТФ"]},
+  {category:"Фармакодинамика", question:"Местное действие лекарственных средств — это их эффекты:", correct:"на месте применения", wrong:["после всасывания в кровь","после проникновения через гистогематические барьеры","в отдаленных органах"]},
+  {category:"Фармакодинамика", question:"При прямом действии лекарственные средства изменяют функции органов в результате:", correct:"влияния на клетки этих органов", wrong:["стимуляции чувствительных нервных окончаний","влияния на другие органы","рефлекторных механизмов"]},
+  {category:"Фармакодинамика", question:"При косвенном действии лекарственные средства изменяют функции органов в результате:", correct:"влияния на другие органы, функционально связанные с первыми", wrong:["непосредственного влияния на клетки этих органов","местного воздействия","прямой стимуляции рецепторов"]},
+  {category:"Фармакодинамика", question:"При обратимом действии лекарственные средства устанавливают с циторецептором:", correct:"непрочные физико-химические связи", wrong:["ковалентную связь","неразрывную связь","ионную связь"]},
+  {category:"Фармакодинамика", question:"При необратимом действии лекарственные средства:", correct:"устанавливают с циторецептором ковалентную связь", wrong:["устанавливают непрочные физико-химические связи","реже оказывают токсические эффекты","быстро выводятся из организма"]},
+  {category:"Фармакодинамика", question:"Побочные эффекты лекарственных средств проявляются:", correct:"в диапазоне терапевтических доз", wrong:["только в диапазоне токсических доз","только при передозировке","только при длительном применении"]},
+  {category:"Фармакодинамика", question:"При функциональной кумуляции:", correct:"сохраняются эффекты лекарственных средств после их элиминации", wrong:["в организме накапливаются молекулы лекарственных средств","ускоряется метаболизм","повышается выведение"]},
+  {category:"Фармакодинамика", question:"Нежелательные последствия кумуляции лекарственных средств — это:", correct:"опасность интоксикации в результате суммирования введенных доз", wrong:["возможность более редкого приема","ускорение метаболизма","снижение биодоступности"]},
+  {category:"Фармакодинамика", question:"Лекарственные средства, способные к материальной кумуляции, при курсовом применении назначают в:", correct:"поддерживающей дозе", wrong:["полной терапевтической дозе","ударной дозе","токсической дозе"]},
+  {category:"Фармакодинамика", question:"Злоупотребление — это:", correct:"прием психоактивных веществ, не связанный с рекомендациями врача, для изменения психического статуса", wrong:["прием любых лекарственных средств по решению больного","лечение по назначению врача","профилактический прием витаминов"]},
+  {category:"Фармакодинамика", question:"Наркомания — это:", correct:"зависимость от психоактивных веществ, включенных в официальный список наркотиков", wrong:["зависимость от летучих органических растворителей","прием лекарств по назначению","лечение хронических заболеваний"]},
+  {category:"Фармакодинамика", question:"При физической зависимости лишение психоактивного вещества сопровождается:", correct:"психопатологическими, неврологическими и соматовегетативными расстройствами", wrong:["только психопатологическими расстройствами","только неврологическими расстройствами","отсутствием каких-либо симптомов"]},
+  {category:"Фармакодинамика", question:"При зависимости от психоактивных веществ в большей степени нарушаются функции синапсов головного мозга:", correct:"дофаминергических", wrong:["холинергических","глутаматергических","ГАМК-ергических"]},
+  {category:"Фармакодинамика", question:"Абстинентный синдром характеризуется:", correct:"синдромом отмены", wrong:["синдромом отдачи","синдромом кумуляции","синдромом сенсибилизации"]},
+  {category:"Фармакодинамика", question:"Синдром отмены — это:", correct:"стойкая недостаточность функций органов после прекращения приема лекарственных средств, подавляющих данные функции", wrong:["суперкомпенсация функций с обострением болезни","аллергическая реакция","побочный эффект"]},
+  {category:"Фармакодинамика", question:"Ухудшение состояния больных стенокардией и артериальной гипертензией после быстрого прекращения приема β-адреноблокаторов — это:", correct:"синдром отмены", wrong:["синдром отдачи","синдром кумуляции","сенсибилизация"]},
+  {category:"Фармакодинамика", question:"Двусторонняя атрофия надпочечников после быстрого прекращения приема препаратов глюкокортикоидов — это:", correct:"синдром отмены", wrong:["синдром отдачи","синдром кумуляции","идиосинкразия"]},
+  {category:"Фармакодинамика", question:"Сенсибилизация — это:", correct:"аллергические реакции на лекарственные средства", wrong:["накопление в организме молекул лекарственных средств","форма идиосинкразии","ускорение метаболизма"]},
+  {category:"Фармакодинамика", question:"Синергизм — это:", correct:"усиление действия одного лекарственного средства другим", wrong:["ослабление действия","антагонизм","индифферентное взаимодействие"]},
+  {category:"Фармакодинамика", question:"При суммированном синергизме:", correct:"выраженность эффекта комбинации равна арифметической сумме эффектов совместно назначенных лекарственных средств", wrong:["выраженность эффекта превышает сумму","эффект меньше суммы","эффекты не складываются"]},
+  {category:"Фармакодинамика", question:"Потенцированный синергизм возникает, если:", correct:"лекарственные средства действуют на различные физиологические системы и циторецепторы", wrong:["лекарственные средства действуют на один и тот же тип циторецепторов","одно средство активирует ферменты биотрансформации другого","эффекты взаимно исключаются"]},
+  {category:"Фармакодинамика", question:"Физический антагонизм лекарственных средств — это:", correct:"уменьшение всасывания в кровь и резорбтивного действия", wrong:["химическое взаимодействие с образованием неактивных продуктов","разнонаправленное влияние на функции клеток","конкурентное взаимодействие на рецепторах"]},
+  {category:"Фармакодинамика", question:"Химический антагонизм — это:", correct:"взаимодействие токсина и антидота", wrong:["взаимодействие агониста и антагониста","адсорбция одного лекарственного средства другим","физическое связывание"]},
+  {category:"Фармакодинамика", question:"Физиологический конкурентный антагонизм — это взаимодействие:", correct:"агониста и антагониста", wrong:["агонистов одних и тех же циторецепторов","токсина и антидота в химической реакции","лекарственных средств с разным механизмом"]},
+  {category:"Фармакодинамика", question:"Взаимодействие между агонистом и антагонистом одного и того же типа циторецепторов — это:", correct:"физиологический конкурентный антагонизм", wrong:["физиологический непрямой антагонизм","физический антагонизм","химический антагонизм"]},
+  {category:"Фармакодинамика", question:"Лекарственные средства с противоположным действием на одни и те же циторецепторы — это:", correct:"конкурентные антагонисты", wrong:["синергисты","химические антагонисты","физические антагонисты"]},
+  {category:"Фармакодинамика", question:"Физиологический прямой антагонизм лекарственных средств — это:", correct:"противоположное действие на функции одних и тех же клеток", wrong:["противоположное действие на функции разных клеток","химическое взаимодействие","физическое связывание"]},
+  {category:"Фармакодинамика", question:"Непрямой антагонизм лекарственных средств — это:", correct:"противоположное действие на функции разных клеток", wrong:["противоположное действие на функции одних и тех же клеток","химическое взаимодействие","физическое связывание"]},
+  {category:"Фармакодинамика", question:"Широта терапевтического действия — это:", correct:"диапазон между средней терапевтической и минимальной токсической дозами", wrong:["диапазон между средней и максимальной терапевтическими дозами","отношение эффективной дозы к летальной","разница между минимальной и максимальной дозами"]},
+
+  // 3.1 АДРЕНЕРГИЧЕСКИЕ СИНАПСЫ
+  {category:"Адренергические синапсы", question:"Барорефлекс при введении норэпинефрина обусловлен:", correct:"раздражением в аорте и каротидном синусе барорецепторов блуждающего нерва", wrong:["прямым усилением передачи потенциалов действия в парасимпатических ганглиях","активацией центра блуждающего нерва","блокадой симпатических ганглиев"]},
+  {category:"Адренергические синапсы", question:"Норэпинефрин уменьшает ЧСС в результате:", correct:"рефлекторного повышения тонуса блуждающего нерва", wrong:["прямой активации центра блуждающего нерва в продолговатом мозге","усиления передачи потенциалов действия в парасимпатических ганглиях","блокады β1-адренорецепторов"]},
+  {category:"Адренергические синапсы", question:"Норэпинефрин применяют для:", correct:"купирования сосудистого коллапса", wrong:["курсового лечения артериальной гипотензии","купирования анафилактического шока","лечения хронической сердечной недостаточности"]},
+  {category:"Адренергические синапсы", question:"Топический деконгестант с наиболее длительным действием — это:", correct:"оксиметазолин", wrong:["нафазолин","ксилометазолин","фенилэфрин"]},
+  {category:"Адренергические синапсы", question:"Ницерголин применяют для:", correct:"симптоматической терапии когнитивных нарушений у пожилых людей", wrong:["купирования гипертонического криза","курсового лечения артериальной гипертензии","лечения аритмии"]},
+  {category:"Адренергические синапсы", question:"Доксазозин:", correct:"селективно блокирует постсинаптические α1-адренорецепторы", wrong:["блокирует пресинаптические α2-адренорецепторы","вызывает выраженную рефлекторную тахикардию","активирует α1-адренорецепторы"]},
+  {category:"Адренергические синапсы", question:"Небиволол расширяет сосуды в результате:", correct:"стимуляции выделения оксида азота (NO) из эндотелия сосудов", wrong:["блокады β1-адренорецепторов","активации β2-адренорецепторов","блокады α1-адренорецепторов"]},
+
+  // 3.2 ХОЛИНЕРГИЧЕСКИЕ СИНАПСЫ
+  {category:"Холинергические синапсы", question:"М2-холинорецепторы локализованы в:", correct:"сердце", wrong:["экзокринных железах","гладких мышцах сосудов","эндотелии сосудов"]},
+  {category:"Холинергические синапсы", question:"Карбахол применяют при:", correct:"глаукоме", wrong:["оперативных вмешательствах в офтальмологии","атонии кишечника","атонии мочевого пузыря"]},
+  {category:"Холинергические синапсы", question:"Селективный м-холиномиметик — это:", correct:"пилокарпин", wrong:["атропин","неостигмина метилсульфат","карбохол"]},
+  {category:"Холинергические синапсы", question:"Пилокарпин суживает зрачки в результате:", correct:"активации м3-холинорецепторов круговой мышцы радужки", wrong:["блокады α1-адренорецепторов радиальной мышцы","активации м3-холинорецепторов цилиарной мышцы","блокады м-холинорецепторов"]},
+  {category:"Холинергические синапсы", question:"Пилокарпин уменьшает внутриглазное давление в результате:", correct:"улучшения оттока внутриглазной жидкости", wrong:["уменьшения продукции внутриглазной жидкости","спазма аккомодации","сужения сосудов глаза"]},
+  {category:"Холинергические синапсы", question:"Пилокарпин вызывает спазм аккомодации в результате:", correct:"сокращения цилиарной мышцы", wrong:["сокращения круговой мышцы радужки","расслабления радиальной мышцы радужки","расслабления цилиарной мышцы"]},
+  {category:"Холинергические синапсы", question:"Мускарин и атропин — это антагонисты:", correct:"физиологические конкурентные", wrong:["физиологические неконкурентные","химические","физические"]},
+  {category:"Холинергические синапсы", question:"Цитизин применяют:", correct:"для облегчения отказа от курения", wrong:["при артериальной гипотензии","для лечения глаукомы","при брадикардии"]},
+  {category:"Холинергические синапсы", question:"Обратимые ингибиторы холинэстеразы устанавливают связь с:", correct:"эстеразным и анионным центрами холинэстеразы", wrong:["молекулой ацетилхолина","только эстеразным центром","только анионным центром"]},
+  {category:"Холинергические синапсы", question:"Атропин и пилокарпин — это антагонисты физиологические:", correct:"конкурентные односторонние", wrong:["неконкурентные","конкурентные двусторонние","химические"]},
+  {category:"Холинергические синапсы", question:"Атропин и галантамин — это антагонисты:", correct:"физиологические неконкурентные", wrong:["физиологические конкурентные","химические","физические"]},
+  {category:"Холинергические синапсы", question:"Антидеполяризующие миорелаксанты и неостигмина метилсульфат — это антагонисты:", correct:"физиологические неконкурентные", wrong:["химические","физиологические конкурентные","физические"]},
+  {category:"Холинергические синапсы", question:"Неостигмина метилсульфат и суксаметония йодид — это:", correct:"физиологические неконкурентные антагонисты", wrong:["физиологические конкурентные антагонисты","химические антагонисты","синергисты"]},
+
+  // 5.4 АНТИГИПЕРТЕНЗИВНЫЕ
+  {category:"Антигипертензивные", question:"Синдром отдачи возникает при прекращении приема:", correct:"клонидина", wrong:["гуанфацина","метилдопы","пропранолола"]},
+  {category:"Антигипертензивные", question:"Выделение оксида азота из эндотелия сосудов повышает:", correct:"небиволол", wrong:["метопролол","атенолол","бисопролол"]},
+  {category:"Антигипертензивные", question:"α,β-Адреноблокатор — это:", correct:"карведилол", wrong:["пропранолол","небиволол","метопролол"]},
+  {category:"Антигипертензивные", question:"Рефлекторную тахикардию вызывает:", correct:"нифедипин в таблетках с быстрым высвобождением", wrong:["нифедипин в таблетках с замедленным высвобождением","пропранолол","верапамил"]},
+
+  // 5.5 АНТИАНГИНАЛЬНЫЕ
+  {category:"Антиангинальные", question:"Биодоступность нитроглицерина в дозе 0,5 мг при приеме внутрь составляет:", correct:"0%", wrong:["100%","20%","50%"]},
+  {category:"Антиангинальные", question:"Наибольшей биодоступностью при приеме внутрь обладает:", correct:"изосорбида мононитрат", wrong:["изосорбида динитрат","нитроглицерин","изосорбида тринитрат"]},
+  {category:"Антиангинальные", question:"Привыкание чаще возникает к:", correct:"препаратам изосорбида динитрата", wrong:["нитроглицерину в таблетках для сублингвального приема","изосорбида мононитрату","амлодипину"]},
+  {category:"Антиангинальные", question:"Внезапное прекращение приема нитроглицерина вызывает:", correct:"синдром отмены", wrong:["синдром отдачи","синдром кумуляции","сенсибилизацию"]},
+  {category:"Антиангинальные", question:"Блокаторы кальциевых каналов:", correct:"расширяют артерии", wrong:["расширяют вены","суживают артерии","не влияют на сосуды"]},
+  {category:"Антиангинальные", question:"Синдром коронарного обкрадывания может вызывать:", correct:"нифедипин в таблетках с быстрым высвобождением", wrong:["нитроглицерин","верапамил","амлодипин"]},
+  {category:"Антиангинальные", question:"β-Адреноблокатор с сосудорасширяющим эффектом — это:", correct:"небиволол", wrong:["пропранолол","бетаксолол","метопролол"]},
+  {category:"Антиангинальные", question:"Частоту сердечных сокращений селективно уменьшает:", correct:"ивабрадин", wrong:["нифедипин","нитроглицерин","амлодипин"]},
+  {category:"Антиангинальные", question:"Ивабрадин — это:", correct:"брадикардическое средство", wrong:["β-адреноблокатор","миотропный спазмолитик","блокатор кальциевых каналов"]},
+  {category:"Антиангинальные", question:"Ивабрадин в синусном узле сердца блокирует:", correct:"f-каналы", wrong:["кальциевые каналы","β-адренорецепторы","натриевые каналы"]},
+
+  // 5.10 РАС
+  {category:"РАС", question:"Фосфинильную группу содержит:", correct:"фозиноприл", wrong:["эналаприл","каптоприл","лизиноприл"]},
+  {category:"РАС", question:"Ингибитор неприлизина (нейтральной эндопептидазы) — это:", correct:"сакубитрил", wrong:["каптоприл","ирбесартан","валсартан"]},
+  {category:"РАС", question:"Сакубитрил применяют:", correct:"только в комбинации с валсартаном", wrong:["в виде монотерапии","только в комбинации с ингибиторами АПФ","в комбинации с β-адреноблокаторами"]},
+  {category:"РАС", question:"Сакубитрил совместно с валсартаном применяют при:", correct:"ХСН", wrong:["артериальной гипертензии","аритмии","сахарном диабете 2-го типа"]},
+
+  // 5.14 АНТИАГРЕГАНТЫ
+  {category:"Антиагреганты", question:"Активаторы тромбоцитов фосфолипидной природы — это:", correct:"тромбоксан А2", wrong:["серотонин","ФАТ","простациклин"]},
+  {category:"Антиагреганты", question:"Ацетилсалициловую кислоту как антиагрегант с профилактической целью применяют в дозах:", correct:"75-150 мг/сут", wrong:["2-3 г/сут","300-500 мг/сут","1-2 г/сут"]},
+  {category:"Антиагреганты", question:"Пентоксифиллин оказывает преимущественное влияние на:", correct:"циркулирующие эритроциты", wrong:["предшественники эритроцитов в костном мозге","тромбоциты","лейкоциты"]},
+
+  // 5.15 АНТИКОАГУЛЯНТЫ
+  {category:"Антикоагулянты", question:"Ривароксабан:", correct:"блокирует активный центр фактора свертывания Ха", wrong:["блокирует активный центр тромбина","активирует антитромбин III","ингибирует фактор IIa"]},
+  {category:"Антикоагулянты", question:"При кровотечении, вызванном гепарином натрия, применяют:", correct:"протамина сульфат", wrong:["менадиона натрия бисульфит","эноксапарин натрия","витамин К1"]},
+  {category:"Антикоагулянты", question:"Гепарин натрия и протамина сульфат — это:", correct:"химические антагонисты", wrong:["физиологические антагонисты","синергисты","физические антагонисты"]},
+  {category:"Антикоагулянты", question:"Препараты низкомолекулярного гепарина:", correct:"ускоряют протеолиз фактора Ха антитромбином III", wrong:["ускоряют протеолиз тромбина антитромбином III","тормозят агрегацию тромбоцитов","активируют фибринолиз"]},
+  {category:"Антикоагулянты", question:"Витамин К1:", correct:"синтезируется микрофлорой толстой кишки", wrong:["является синтетическим соединением","содержится в растениях","синтезируется в печени"]},
+  {category:"Антикоагулянты", question:"Антикоагулянты непрямого действия оказывают противосвертывающий эффект через 24-72 ч после приема, так как:", correct:"в организме длительно сохраняются ранее карбоксилированные факторы свертывания", wrong:["медленно преобразуются в активные метаболиты","значительно связываются с альбуминами плазмы","быстро выводятся из организма"]},
+  {category:"Антикоагулянты", question:"При лечении антикоагулянтами непрямого действия из диеты исключают:", correct:"продукты, богатые витамином К", wrong:["продукты, богатые витамином В12","продукты, богатые витамином С","продукты, богатые железом"]},
+  {category:"Антикоагулянты", question:"Антикоагулянты непрямого действия могут вызывать:", correct:"кровотечение", wrong:["тромбоцитопению","артериальную гипотензию","брадикардию"]},
+  {category:"Антикоагулянты", question:"При кровотечении, вызванном антикоагулянтами непрямого действия, применяют:", correct:"менадиона натрия бисульфит", wrong:["протамина сульфат","гепарин","аминокапроновую кислоту"]},
+  {category:"Антикоагулянты", question:"Варфарин:", correct:"запрещен для приема при беременности из-за опасности тератогенного действия", wrong:["применяют для профилактики тромбоэмболических осложнений при беременности","безопасен в первом триместре","не проникает через плаценту"]},
+
+  // 4.1 ИНГАЛЯЦИОННЫЕ НАРКОЗНЫЕ
+  {category:"Наркозные (ингаляционные)", question:"Впервые ингаляционный наркоз диэтиловым эфиром успешно провел:", correct:"У. Мортон", wrong:["Х. Уэллс","Д. Симпсон","Н. Пирогов"]},
+  {category:"Наркозные (ингаляционные)", question:"Ингаляционные наркозные средства:", correct:"нарушают синаптическую передачу в ЦНС", wrong:["нарушают проведение потенциалов действия по афферентным нервам","блокируют нервно-мышечную передачу","угнетают дыхательный центр"]},
+  {category:"Наркозные (ингаляционные)", question:"При наркозе галотаном может развиться аритмия вследствие:", correct:"сенсибилизации β-адренорецепторов сердца к действию катехоламинов", wrong:["блокады симпатических ганглиев","угнетения центра блуждающего нерва","прямого токсического действия на миокард"]},
+  {category:"Наркозные (ингаляционные)", question:"Для профилактики остановки сердца при наркозе галотаном применяют:", correct:"фенилэфрин", wrong:["атропин","метопролол","эпинефрин"]},
+  {category:"Наркозные (ингаляционные)", question:"Для купирования сосудистого коллапса при наркозе галотаном применяют:", correct:"фенилэфрин", wrong:["эпинефрин","норэпинефрин","атропин"]},
+
+  // 4.2 НЕИНГАЛЯЦИОННЫЕ НАРКОЗНЫЕ
+  {category:"Наркозные (неингаляционные)", question:"Неингаляционное наркозное средство короткого действия — это:", correct:"пропофол", wrong:["тиопентал натрия","кетамин","натрия оксибутират"]},
+  {category:"Наркозные (неингаляционные)", question:"Неингаляционное наркозное средство средней продолжительности действия — это:", correct:"тиопентал натрия", wrong:["натрия оксибутират","изофлуран","пропофол"]},
+  {category:"Наркозные (неингаляционные)", question:"Тиопентал натрия оказывает непродолжительное наркозное действие вследствие:", correct:"депонирования в жировой ткани", wrong:["быстрой экскреции почками в неизмененном виде","быстрого окисления в печени","метаболизма в плазме крови"]},
+  {category:"Наркозные (неингаляционные)", question:"Наркозное действие тиопентала натрия обусловлено:", correct:"ослаблением активирующего влияния ретикулярной формации на кору больших полушарий", wrong:["активацией ретикулярной формации среднего мозга","повышением возбудимости таламуса","блокадой ГАМК-рецепторов"]},
+  {category:"Наркозные (неингаляционные)", question:"Расслабление скелетных мышц при наркозе натрия оксибутиратом обусловлено:", correct:"накоплением ГАМК в спинном мозге", wrong:["блокадой н-холинорецепторов в нервно-мышечных синапсах","активацией ГАМК-А рецепторов","блокадой кальциевых каналов"]},
+
+  // 4.5 ПРОТИВОЭПИЛЕПТИЧЕСКИЕ
+  {category:"Противоэпилептические", question:"При эпилепсии содержание ГАМК в головном мозге повышает:", correct:"вальпроевая кислота", wrong:["фенобарбитал","клоназепам","бензобарбитал"]},
+  {category:"Противоэпилептические", question:"Клоназепам применяют:", correct:"только при миоклонус-эпилепсии", wrong:["при всех клинических формах эпилепсии","для лечения невропатической боли","при генерализованных тонико-клонических припадках"]},
+
+  // 7.1 НПВС
+  {category:"НПВС", question:"НПВС оказывают противовоспалительное действие в результате ингибирования:", correct:"ЦОГ-2", wrong:["фосфолипазы А2","изомеразы","ЦОГ-1"]},
+  {category:"НПВС", question:"Синдром Рея на фоне вирусных инфекций возникает при назначении:", correct:"ацетилсалициловой кислоты детям", wrong:["парацетамола детям","парацетамола пожилым людям","ибупрофена детям"]},
+
+  // 7.3 АНТИГИСТАМИННЫЕ
+  {category:"Антигистаминные", question:"Кромоглициевую кислоту применяют ингаляционно для:", correct:"превентивной терапии при бронхиальной астме", wrong:["купирования бронхоспазма при бронхиальной астме","лечения хронической обструктивной болезни легких","лечения аллергического ринита"]},
+
+  // 8.2 АНТИБИОТИКИ
+  {category:"Антибиотики", question:"Создатель отечественного пенициллина — это:", correct:"З.В. Ермольева", wrong:["Г.Ф. Гаузе","И.И. Мечников","А. Флеминг"]},
+  {category:"Антибиотики", question:"Создатель стрептомицина — это:", correct:"З. Ваксман", wrong:["Г. Домагк","А. Флеминг","Э. Чейн"]},
+  {category:"Антибиотики", question:"От дозы антибиотика и вида микроорганизма зависит характер действия:", correct:"макролидов", wrong:["пенициллинов","рифампицина","аминогликозидов"]},
+  {category:"Антибиотики", question:"Синтез матричной РНК микроорганизмов нарушает:", correct:"рифампицин", wrong:["ванкомицин","эритромицин","гентамицин"]},
+  {category:"Антибиотики", question:"Антибиотики группы β-лактамов ингибируют у микроорганизмов:", correct:"транспептидазную активность пенициллинсвязывающих белков", wrong:["ДНК-зависимую РНК-полимеразу","пептидогликангидролазу","пептидилтрансферазу"]},
+  {category:"Антибиотики", question:"Наиболее длительное действие оказывает:", correct:"бензатина бензилпенициллин", wrong:["феноксиметилпенициллин","бензилпенициллина натриевая соль","оксациллин"]},
+  {category:"Антибиотики", question:"Для профилактики рецидивов ревматизма и рожи применяют:", correct:"бензатина бензилпенициллин", wrong:["бензилпенициллина натриевую соль","оксациллин","цефтриаксон"]},
+  {category:"Антибиотики", question:"Ингибиторы β-лактамаз микроорганизмов:", correct:"защищают пенициллины от гидролиза ферментами микроорганизмов", wrong:["придают пенициллинам устойчивость в кислой среде желудка","защищают пенициллины от гидролиза ферментами мочевыводящих путей","усиливают всасывание пенициллинов"]},
+  {category:"Антибиотики", question:"К действию β-лактаз метициллинчувствительных стафилококков устойчив:", correct:"оксациллин", wrong:["бензатина бензилпенициллин","амоксициллин","феноксиметилпенициллин"]},
+  {category:"Антибиотики", question:"Цефалоспорины нарушают у микроорганизмов:", correct:"синтез клеточной стенки", wrong:["синтез белка на рибосомах","проницаемость цитоплазматической мембраны","синтез матричной РНК"]},
+  {category:"Антибиотики", question:"Цефалоспорины нарушают у микроорганизмов:", correct:"поперечную полимеризацию пептидогликана в клеточной стенке", wrong:["включение аминокислот в растущую полипептидную цепь","присоединение транспортной РНК к акцепторному участку рибосом","синтез матричной РНК"]},
+  {category:"Антибиотики", question:"Цефалоспорин V генерации — это:", correct:"цефтаролина фосамил", wrong:["цефалексин","цефтазидим","цефотаксим"]},
+  {category:"Антибиотики", question:"Побочный эффект цефоперазона — это:", correct:"замедление инактивации ацетальдегида при приеме этанола", wrong:["некроз почечных канальцев","повышение АД","псевдомембранозный колит"]},
+  {category:"Антибиотики", question:"Карбапенемы нарушают у микроорганизмов:", correct:"поперечную полимеризацию пептидогликана в клеточной стенке", wrong:["включение аминокислот в растущую полипептидную цепь","проницаемость цитоплазматической мембраны","синтез белка"]},
+  {category:"Антибиотики", question:"Имипенем инактивируется:", correct:"дегидропептидазой-1 проксимальных извитых канальцев почек", wrong:["β-лактамазами грамположительных бактерий","печеночными ферментами","плазменными протеазами"]},
+  {category:"Антибиотики", question:"Гликопептиды у микроорганизмов:", correct:"нарушают полимеризацию пептидогликана в клеточной стенке", wrong:["ингибируют ДНК-зависимую РНК-полимеразу","ингибируют пептидилтрансферазу","нарушают синтез белка"]},
+  {category:"Антибиотики", question:"Резистентность микроорганизмов к гликопептидам обусловлена:", correct:"заменой дипептида D-аланин-D-аланин на нетипичные дипептиды в структуре N-ацетилмурамил-пентапептида клеточной стенки", wrong:["продукцией β-лактамаз","повышением активности транспептидазы пептидогликана","снижением проницаемости мембраны"]},
+  {category:"Антибиотики", question:"Грамицидин С применяют преимущественно местно вследствие:", correct:"высокой токсичности", wrong:["недостаточной биодоступности при приеме внутрь","выраженной пресистемной элиминации","быстрого метаболизма в печени"]},
+  {category:"Антибиотики", question:"Рифампицин ингибирует у микроорганизмов:", correct:"ДНК-зависимую РНК-полимеразу", wrong:["обратную транскриптазу","пептидилтрансферазу","транспептидазу"]},
+  {category:"Антибиотики", question:"Аминогликозиды подавляют:", correct:"внеклеточные аэробные бактерии", wrong:["анаэробные бактерии","внутриклеточные микроорганизмы","вирусы"]},
+  {category:"Антибиотики", question:"Наименьшей ото- и вестибулотоксичностью обладает:", correct:"нетилмицин", wrong:["амикацин","стрептомицин","гентамицин"]},
+  {category:"Антибиотики", question:"Тетрациклины нарушают у микроорганизмов:", correct:"присоединение аминоацил-транспортной РНК к акцепторному участку на 30S субъединице рибосом", wrong:["синтез клеточной стенки","транслокацию полипептидной цепи на 50S субъединице рибосом","синтез матричной РНК"]},
+  {category:"Антибиотики", question:"Характер взаимодействия бензилпенициллина с тетрациклином — это:", correct:"антагонизм", wrong:["синергизм","индифферентность","потенцирование"]},
+  {category:"Антибиотики", question:"Тетрациклины нарушают формирование зубов вследствие:", correct:"связывания с кальция ортофосфатом зубов", wrong:["мутаций генов, кодирующих синтез белков дентина","угнетения остеобластов","нарушения минерализации"]},
+  {category:"Антибиотики", question:"Макролиды оказывают действие:", correct:"бактерицидное или бактериостатическое в зависимости от вида микроорганизма и дозы антибиотика", wrong:["только бактериостатическое","только бактерицидное","только при высоких дозах"]},
+  {category:"Антибиотики", question:"Макролиды нарушают у микроорганизмов:", correct:"синтез белка на 50S субъединице рибосом", wrong:["синтез клеточной стенки","проницаемость цитоплазматической мембраны","синтез белка на 30S субъединице рибосом"]},
+  {category:"Антибиотики", question:"Макролиды нарушают у микроорганизмов:", correct:"транслокацию полипептидной цепи от акцепторного к пептидильному участку рибосом", wrong:["синтез матричной РНК","присоединение аминоацил-транспортной РНК к акцепторному участку рибосом","синтез клеточной стенки"]},
+  {category:"Антибиотики", question:"Макролиды ингибируют у микроорганизмов:", correct:"транслокацию полипептидной цепи на 50S субъединице рибосом", wrong:["ДНК-зависимую РНК-полимеразу","транспептидазу пептидогликана","пептидилтрансферазу"]},
+  {category:"Антибиотики", question:"Макролиды усиливают перистальтику вследствие:", correct:"активации рецепторов мотилина в кишечнике", wrong:["активации м3-холинорецепторов кишечника","подавления нормальной микрофлоры кишечника","раздражения слизистой оболочки"]},
+  {category:"Антибиотики", question:"Хлорамфеникол нарушает у микроорганизмов синтез:", correct:"белка на 50S субъединице рибосом", wrong:["клеточной стенки","матричной РНК","белка на 30S субъединице рибосом"]},
+  {category:"Антибиотики", question:"Хлорамфеникол ингибирует у микроорганизмов:", correct:"пептидилтрансферазу", wrong:["транспептидазу пептидогликана","ДНК-зависимую РНК-полимеразу","протеиназу"]},
+  {category:"Антибиотики", question:"Линкозамиды нарушают у микроорганизмов:", correct:"синтез белка на 50S субъединице рибосом", wrong:["синтез белка на 30S субъединице рибосом","синтез клеточной стенки","проницаемость цитоплазматической мембраны"]},
+  {category:"Антибиотики", question:"Линкозамиды ингибируют у микроорганизмов:", correct:"транслокацию полипептидной цепи на 50S субъединице рибосом", wrong:["ДНК-зависимую РНК-полимеразу","транспептидазу пептидогликана","пептидилтрансферазу"]},
+
+  // 8.11 ПРОТИВОГЕЛЬМИНТНЫЕ
+  {category:"Противогельминтные", question:"Мускулатуру гельминтов расслабляет:", correct:"пиперазина адипинат", wrong:["празиквантел","мебендазол","албендазол"]},
+  {category:"Противогельминтные", question:"При описторхозе применяют:", correct:"празиквантел", wrong:["мебендазол","левамизол","пирантел"]},
+  {category:"Противогельминтные", question:"При педикулезе применяют:", correct:"перметрин", wrong:["бензилбензоат","пирантел","мебендазол"]},
+
+  // 4.12 СЕДАТИВНЫЕ
+  {category:"Седативные", question:"Седативные средства усиливают процессы торможения в:", correct:"коре больших полушарий", wrong:["спинном мозге","лимбической системе","ретикулярной формации"]},
+
+  // 8.1 АНТИСЕПТИКИ
+  {category:"Антисептики", question:"Йод и натрия тиосульфат — это:", correct:"химические антагонисты", wrong:["физические антагонисты","физиологические антагонисты","синергисты"]},
+  {category:"Антисептики", question:"Селективное противомикробное действие нитрофуранов обусловлено:", correct:"низкой активностью ферментов антиперекисной защиты у микроорганизмов", wrong:["резистентностью ДНК человека к генотоксическому действию","высокой активностью ферментов микроорганизмов","блокадой синтеза белка у бактерий"]},
+
+  // РАЗДЕЛ IX ПРОТИВООПУХОЛЕВЫЕ
+  {category:"Противоопухолевые", question:"Метаболиты алкилирующих средств в клетках опухолей:", correct:"устанавливают ковалентную связь с азотистыми основаниями ДНК", wrong:["нарушают полимеризацию β-тубулина в микротрубочках","стабилизируют комплекс топоизомеразы II с ДНК","ингибируют ДНК-зависимую РНК-полимеразу"]},
+  {category:"Противоопухолевые", question:"Метотрексат в клетках опухолей:", correct:"в активной форме ингибирует дигидрофолатредуктазу", wrong:["активируется после присоединения остатков глутаминовой кислоты","ингибирует ДНК-зависимую РНК-полимеразу","нарушает полимеризацию β-тубулина"]},
+  {category:"Противоопухолевые", question:"Меркаптопурин в клетках опухолей:", correct:"фосфорилируется в активный метаболит", wrong:["нарушает синтез пуриновых оснований для включения в ДНК и РНК","нарушает синтез пиримидиновых оснований","препятствует деполимеризации микротрубочек"]},
+  {category:"Противоопухолевые", question:"Фторурацил в опухолевых клетках:", correct:"нарушает синтез тимидиндифосфата для включения в ДНК", wrong:["преобразуется в свободные радикалы","ковалентно связывает ТГФ","вызывает сшивки и разрывы в молекуле ДНК"]},
+  {category:"Противоопухолевые", question:"Антрациклиновые антибиотики в опухолевых клетках:", correct:"встраиваются между азотистыми основаниями двух цепочек ДНК", wrong:["вызывают разрывы ДНК при участии топоизомеразы II","нарушают восстановление фолиевой кислоты в ТГФ","нарушают синтез азотистых оснований"]},
+  {category:"Противоопухолевые", question:"Винкаалкалоиды в опухолевых клетках:", correct:"связываются с β-тубулином и нарушают его полимеризацию в микротрубочках", wrong:["преобразуются в свободные радикалы","тормозят митоз в метафазе","ингибируют топоизомеразу II"]},
+  {category:"Противоопухолевые", question:"Препараты моноклональных антител:", correct:"получают методом генной инженерии", wrong:["блокируют рецепторы и антигены на клетках опухолей","вызывают разрывы ДНК в клетках опухолей","не оказывают иммунодепрессивное действие"]},
+  {category:"Противоопухолевые", question:"Ингибиторы киназы mTOR:", correct:"нарушают фосфорилирование киназы mTOR и зависимый от нее синтез белков и факторов трансляции в клетках опухолей", wrong:["преобразуются в свободные радикалы","препятствуют росту сосудов в опухолях","активируют митозы фибробластов в строме опухолей"]},
+
+  // 4.13 АНТИДЕПРЕССАНТЫ
+  {category:"Антидепрессанты", question:"Тимоаналептический эффект вызывают:", correct:"антидепрессанты", wrong:["седативные средства","снотворные средства","анксиолитики"]},
+  {category:"Антидепрессанты", question:"Имипрамин и амитриптилин в головном мозге:", correct:"тормозят нейрональный (обратный) захват серотонина и норадреналина", wrong:["ингибируют МАО","прямо активируют 5-НТ-рецепторы","блокируют D2-рецепторы"]},
+  {category:"Антидепрессанты", question:"Препараты зверобоя продырявленного травы применяют как:", correct:"антидепрессанты", wrong:["антипсихотические средства","анксиолитики","седативные средства"]},
+
+  // 5.11 МОЧЕГОННЫЕ
+  {category:"Мочегонные", question:"Антипорт — это:", correct:"облегченная диффузия ионов с одинаковым зарядом в противоположных направлениях", wrong:["облегченная диффузия катиона и аниона в одном направлении","транспорт, при котором заряд молекулы не влияет на проникновение через мембрану","активный транспорт ионов"]},
+  {category:"Мочегонные", question:"Диурез наиболее эффективно повышается в результате:", correct:"торможения реабсорбции ионов и воды в канальцах почек", wrong:["увеличения фильтрации в клубочках почек","усиления сердечного выброса","расширения почечных сосудов"]},
+  {category:"Мочегонные", question:"Мочегонные средства, тормозящие реабсорбцию ионов, — это:", correct:"салуретики", wrong:["гидруретики","осмотические диуретики","ингибиторы карбоангидразы"]},
+  {category:"Мочегонные", question:"Повышают преимущественно водный диурез:", correct:"осмотические мочегонные средства", wrong:["калийсберегающие мочегонные средства","сильнодействующие мочегонные средства","тиазиды"]},
+  {category:"Мочегонные", question:"Реабсорбцию ионов натрия в проксимальных извитых канальцах почек тормозят:", correct:"ингибиторы карбоангидразы", wrong:["калийсберегающие мочегонные средства","мочегонные средства группы тиазидов","петлевые диуретики"]},
+  {category:"Мочегонные", question:"Реабсорбцию воды в нисходящем колене петли нефрона тормозят:", correct:"осмотические мочегонные средства", wrong:["тиазидоподобные мочегонные средства","ингибиторы карбоангидразы","калийсберегающие мочегонные средства"]},
+  {category:"Мочегонные", question:"Реабсорбцию ионов натрия в восходящем колене петли нефрона тормозят:", correct:"сильнодействующие мочегонные средства", wrong:["калийсберегающие мочегонные средства","ингибиторы карбоангидразы","мочегонные средства группы тиазидов"]},
+  {category:"Мочегонные", question:"Экскрецию ионов кальция повышают:", correct:"сильнодействующие мочегонные средства", wrong:["мочегонные средства группы тиазидов","калийсберегающие мочегонные средства","ингибиторы карбоангидразы"]},
+  {category:"Мочегонные", question:"Ацетазоламид уменьшает реабсорбцию ионов в:", correct:"проксимальных извитых канальцах почек", wrong:["петле нефрона","дистальных извитых канальцах почек","собирательных трубочках почек"]},
+  {category:"Мочегонные", question:"Осмотическое мочегонное средство — это:", correct:"маннитол", wrong:["ацетазоламид","спиронолактон","фуросемид"]},
+  {category:"Мочегонные", question:"Фуросемид нарушает реабсорбцию ионов:", correct:"в петле нефрона", wrong:["в дистальных извитых канальцах почек","собирательных трубочках почек","проксимальных извитых канальцах почек"]},
+  {category:"Мочегонные", question:"Фуросемид в апикальной мембране нефроцитов:", correct:"ингибирует симпорт Na+-K+-2Cl-", wrong:["ингибирует симпорт Na+-Cl-","блокирует натриевые каналы","активирует калиевые каналы"]},
+  {category:"Мочегонные", question:"Тиазиды и тиазидоподобные средства нарушают реабсорбцию ионов в:", correct:"начальном сегменте дистальных извитых канальцев почек", wrong:["проксимальных извитых канальцах почек","петле нефрона","собирательных трубочках почек"]},
+  {category:"Мочегонные", question:"Индапамид:", correct:"ингибирует симпорт Na+-Cl- в апикальной мембране нефроцитов", wrong:["ингибирует симпорт Na+-K+-2Cl- в апикальной мембране нефроцитов","оказывает калийсберегающее действие","блокирует рецепторы альдостерона"]},
+  {category:"Мочегонные", question:"Латентный период мочегонного действия спиронолактона обусловлен:", correct:"необходимостью инактивации в нефроцитах ранее синтезированных альдостерониндуцированных белков", wrong:["его медленным преобразованием в активный метаболит","быстрым выведением из организма","связыванием с белками плазмы"]},
+  {category:"Мочегонные", question:"Эплеренон:", correct:"блокирует рецепторы минералокортикоидов в почках", wrong:["блокирует рецепторы андрогенов","прямо блокирует натриевые каналы нефроцитов","активирует рецепторы альдостерона"]},
+  {category:"Мочегонные", question:"Эплеренон применяют при:", correct:"ХСН", wrong:["артериальной гипертензии","первичном гиперальдостеронизме","острой почечной недостаточности"]},
+  {category:"Мочегонные", question:"Триамтерен в почках:", correct:"прямо блокирует натриевые каналы апикальной мембраны дистальных извитых канальцев", wrong:["улучшает фильтрацию в клубочках","блокирует рецепторы минералокортикоидов","ингибирует симпорт Na+-Cl-"]},
+
+  // 5.3 АНТИАРИТМИЧЕСКИЕ
+  {category:"Антиаритмические", question:"В норме функцию водителя сердечного ритма выполняет:", correct:"синусный узел", wrong:["атриовентрикулярный узел","волокна Гиса-Пуркинье","предсердия"]},
+  {category:"Антиаритмические", question:"В волокнах Гиса-Пуркинье деполяризацию вызывает вход:", correct:"ионов кальция и натрия", wrong:["только ионов натрия","ионов кальция","ионов калия"]},
+  {category:"Антиаритмические", question:"Антиаритмическое средство IА класса — это:", correct:"прокаинамид", wrong:["лидокаин","пропранолол","верапамил"]},
+  {category:"Антиаритмические", question:"Прокаинамид прекращает циркуляцию волны возбуждения в сердце в результате:", correct:"удлинения ЭРП в зоне функционального блока", wrong:["укорочения ЭРП в зоне функционального блока","блокады натриевых каналов","активации калиевых каналов"]},
+  {category:"Антиаритмические", question:"Антиаритмическое средство IB класса — это:", correct:"лидокаин", wrong:["метопролол","прокаинамид","амиодарон"]},
+  {category:"Антиаритмические", question:"Антиаритмическое средство IV класса — это:", correct:"верапамил", wrong:["амиодарон","прокаинамид","пропранолол"]},
+  {category:"Антиаритмические", question:"Верапамил в проводящей системе сердца блокирует:", correct:"открытые потенциалзависимые кальциевые каналы", wrong:["инактивированные потенциалзависимые кальциевые каналы","кальциевые каналы, управляемые β-адренорецепторами","калиевые каналы"]},
+  {category:"Антиаритмические", question:"Только при желудочковых тахиаритмиях применяют:", correct:"лидокаин", wrong:["прокаинамид","верапамил","амиодарон"]},
+  {category:"Антиаритмические", question:"При атриовентрикулярной блокаде применяют:", correct:"атропин", wrong:["пропранолол","лидокаин","амиодарон"]},
+
+  // 8.9 ПРОТИВОВИРУСНЫЕ
+  {category:"Противовирусные", question:"Противогерпетические средства нарушают:", correct:"репликацию ДНК герпесвирусов", wrong:["проникновение герпесвирусов в клетки","выход вирусных частиц из клеток","сборку вирусных частиц"]},
+  {category:"Противовирусные", question:"Ганцикловир подавляет репродукцию:", correct:"цитомегаловируса", wrong:["вируса гриппа","аденовирусов","вируса папилломы"]},
+  {category:"Противовирусные", question:"Римантадин нарушает репродукцию:", correct:"вируса гриппа A", wrong:["вируса гриппа B","аденовирусов","вируса простого герпеса"]},
+  {category:"Противовирусные", question:"Осельтамивир ингибирует у вируса гриппа:", correct:"нейраминидазу", wrong:["РНК-полимеразу","обратную транскриптазу","протеазу"]},
+  {category:"Противовирусные", question:"Осельтамивир применяют:", correct:"для профилактики и лечения гриппа, вызванного вирусами A и B", wrong:["для профилактики и лечения гриппа, вызванного только вирусом A","при ВИЧ-инфекции","при герпесе"]},
+  {category:"Противовирусные", question:"Индукторы интерферона:", correct:"повышают синтез эндогенного интерферона", wrong:["прямо активируют рецептор интерферона","оказывают видоспецифическое противовирусное действие","подавляют иммунный ответ"]},
+  {category:"Противовирусные", question:"Аналог нуклеотидов для лечения гепатита В — это:", correct:"тенофовир", wrong:["ампренавир","диданозин","зальцитабин"]},
+  {category:"Противовирусные", question:"Симепревир ингибирует у гепацивируса:", correct:"протеазу NS3/4A", wrong:["РНК-полимеразу","обратную транскриптазу","интегразу"]},
+  {category:"Противовирусные", question:"Антиретровирусные средства ненуклеозидной структуры:", correct:"вызывают деструкцию активного центра обратной транскриптазы ВИЧ", wrong:["фосфорилируются в клетках человека с образованием трифосфатов","нарушают синтез обратной транскриптазы","блокируют протеазу ВИЧ"]},
+
+  // 4.4 СНОТВОРНЫЕ
+  {category:"Снотворные", question:"Снотворное средство длительного действия — это:", correct:"нитразепам", wrong:["золпидем","оксазепам","залеплон"]},
+  {category:"Снотворные", question:"Лекарственные средства группы бензодиазепина в головном мозге:", correct:"активируют бензодиазепиновые рецепторы в мультирецепторном ГАМКА-комплексе", wrong:["блокируют бензодиазепиновые рецепторы в мультирецепторном ГАМКА-комплексе","блокируют NMDA-рецепторы","прямо активируют ГАМКА-рецепторы"]},
+  {category:"Снотворные", question:"Снотворное действие нитразепама обусловлено:", correct:"активацией бензодиазепиновых рецепторов в мультирецепторном ГАМК А-комплексе", wrong:["блокадой NMDA-рецепторов","прямой активацией ГАМК А-рецепторов","блокадой гистаминовых рецепторов"]},
+  {category:"Снотворные", question:"При активации бензодиазепиновых рецепторов:", correct:"повышается аффинитет ГАМК к ГАМК А-рецептору", wrong:["нарушается кооперация ГАМК с ГАМК А-рецептором","уменьшается выделение ГАМК","блокируются хлорные каналы"]},
+  {category:"Снотворные", question:"Нитразепам:", correct:"ухудшает течение обструктивного ночного апноэ-гипопноэ", wrong:["ухудшает течение центрального ночного апноэ-гипопноэ","улучшает течение апноэ","не влияет на дыхание во сне"]},
+  {category:"Снотворные", question:"Конкурентный антагонист снотворных средств группы бензодиазепина — это:", correct:"флумазенил", wrong:["атропин","налоксон","физостигмин"]},
+  {category:"Снотворные", question:"Нитразепам и флумазенил — это:", correct:"физиологические конкурентные антагонисты", wrong:["химические антагонисты","физиологические неконкурентные антагонисты","синергисты"]},
+  {category:"Снотворные", question:"Зопиклон, золпидем и залеплон усиливают ГАМК-ергическое торможение преимущественно в:", correct:"ретикулярной формации среднего мозга", wrong:["лимбической системе","спинном мозге","коре больших полушарий"]},
+  {category:"Снотворные", question:"Побочные эффекты доксиламина обусловлены:", correct:"блокадой периферических м-холинорецепторов", wrong:["активацией периферических м-холинорецепторов","блокадой периферических н-холинорецепторов","активацией α-адренорецепторов"]},
+  {category:"Снотворные", question:"Суворексант в головном мозге:", correct:"блокирует орексиновые рецепторы", wrong:["активирует бензодиазепиновые рецепторы","блокирует Н1-рецепторы","активирует ГАМКА-рецепторы"]},
+  {category:"Снотворные", question:"Быструю фазу сна значительно подавляет:", correct:"нитразепам", wrong:["залеплон","золпидем","суворексант"]},
+  {category:"Снотворные", question:"При постсомнической инсомнии допустим прием перед сном:", correct:"зопиклона", wrong:["оксазепама","нитразепама","фенобарбитала"]},
+
+  // 5.2 КАРДИОТОНИЧЕСКИЕ
+  {category:"Кардиотонические", question:"Порошок листьев наперстянки впервые применил:", correct:"У. Уитеринг", wrong:["В. Сертюрнер","Т. Сиденхем","К. Линней"]},
+  {category:"Кардиотонические", question:"Гликон в составе сердечных гликозидов оказывает влияние на их:", correct:"фармакокинетику", wrong:["фармакодинамику","токсичность","эффективность"]},
+  {category:"Кардиотонические", question:"Химический антагонист сердечных гликозидов — это:", correct:"калия перманганат", wrong:["натрия тиосульфат","активированный уголь","димеркаптопропансульфонат натрия"]},
+  {category:"Кардиотонические", question:"Димеркаптопропансульфонат натрия при гликозидной интоксикации:", correct:"связывает лактоновое кольцо сердечных гликозидов", wrong:["блокирует кальциевые каналы кардиомиоцитов","ускоряет биотрансформацию сердечных гликозидов","активирует Na+/K+-АТФазу"]},
+  {category:"Кардиотонические", question:"Нестероидное кардиотоническое средство — это:", correct:"левосимендан", wrong:["дигоксин","метопролол","дофамин"]},
+  {category:"Кардиотонические", question:"Левосимендан применяют при сердечной недостаточности:", correct:"острой", wrong:["хронической","врожденной","скрытой"]},
+
+  // 8.8 ПРОТИВОГРИБКОВЫЕ
+  {category:"Противогрибковые", question:"Полиеновые антибиотики оказывают действие:", correct:"фунгицидное или фунгистатическое в зависимости от концентрации антибиотика и вида гриба", wrong:["только фунгицидное","только фунгистатическое","не оказывают противогрибкового действия"]},
+  {category:"Противогрибковые", question:"Амфотерицин В оказывает селективное противогрибковое действие, так как у грибов:", correct:"связывается со специфическим стерином цитоплазматической мембраны — эргостерином", wrong:["связывается с холестерином цитоплазматической мембраны","блокирует синтез ДНК","ингибирует рибосомы"]},
+  {category:"Противогрибковые", question:"Нистатин при приеме внутрь:", correct:"не всасывается в кровь из кишечника", wrong:["обладает высокой биодоступностью","инактивируется в кислой среде желудка","быстро метаболизируется в печени"]},
+  {category:"Противогрибковые", question:"Нистатин и натамицин применяют при:", correct:"кандидозе кожи и половых органов", wrong:["дерматомикозах","инвазивных микозах","системных микозах"]},
+  {category:"Противогрибковые", question:"Противогрибковые средства — производные имидазола и триазола:", correct:"обладают широким противогрибковым спектром", wrong:["селективно подавляют грибы рода Candida","селективно подавляют возбудителей инвазивных микозов","действуют только на бактерии"]},
+  {category:"Противогрибковые", question:"Противогрибковые средства — производные имидазола и триазола:", correct:"оказывают фунгистатическое или фунгицидное действие в зависимости от концентрации препаратов и вида грибов", wrong:["подавляют только грибы, локализованные вне клеток","не вызывают развитие резистентности грибов","действуют только на дрожжеподобные грибы"]},
+  {category:"Противогрибковые", question:"Кетоконазол:", correct:"лучше всасывается при кислой реакции пищеварительных соков", wrong:["накапливается в клетках, содержащих кератин","хорошо проникает в головной мозг","является индуктором изоферментов цитохрома Р450"]},
+  {category:"Противогрибковые", question:"Противогрибковое средство группы эхинокандинов — это:", correct:"каспофунгин", wrong:["флуконазол","тербинафин","клотримазол"]},
+  {category:"Противогрибковые", question:"Каспофунгин ингибирует у грибов:", correct:"1,3-β-D-глюкансинтазу", wrong:["14-α-деметилазу","сквален-2,3-эпоксидазу","синтез эргостерола"]},
+
+  // 8.10 ПРОТИВОПРОТОЗОЙНЫЕ
+  {category:"Противопротозойные", question:"Гамонтоцидное противомалярийное средство — это:", correct:"хлорохин", wrong:["пириметамин","мефлохин","хинин"]},
+  {category:"Противопротозойные", question:"Метронидазол у простейших:", correct:"нарушает транспорт электронов при участии ферредоксина в гидросономах", wrong:["нарушает транспорт электронов при участии цитохромов в митохондриях","уменьшает активность ферментов цикла трикарбоновых кислот","блокирует синтез ДНК"]},
+
+  // 8.7 ПРОТИВОТУБЕРКУЛЕЗНЫЕ
+  {category:"Противотуберкулезные", question:"Узнавание кодона матричной РНК антикодоном транспортной РНК у микобактерий туберкулеза нарушают:", correct:"стрептомицин", wrong:["канамицин","рифампицин","ломефлоксацин"]},
+  {category:"Противотуберкулезные", question:"Синтез фолиевой кислоты у микобактерий туберкулеза нарушает:", correct:"аминосалициловая кислота", wrong:["этамбутол","рифампицин","изониазид"]},
+  {category:"Противотуберкулезные", question:"Больным с высокой скоростью ацетилирования изониазид назначают в дозах:", correct:"более высоких, чем средняя терапевтическая доза", wrong:["уменьшенных по сравнению со средней терапевтической дозой","равных средней терапевтической дозе","внутривенно"]},
+  {category:"Противотуберкулезные", question:"Цель комбинированной терапии туберкулеза — это:", correct:"преодоление резистентности микобактерий", wrong:["расширение противомикробного спектра лекарственных средств","уменьшение побочных эффектов лекарственных средств","сокращение срока лечения"]},
+
+  // 4.10 АНТИПСИХОТИЧЕСКИЕ
+  {category:"Антипсихотические", question:"Противорвотный эффект антипсихотических средств обусловлен блокадой в триггерной зоне рвотного центра:", correct:"D2-рецепторов", wrong:["5-НТ3-рецепторов","м-холинорецепторов","опиоидных рецепторов"]},
+  {category:"Антипсихотические", question:"Антипсихотические средства вызывают двигательные расстройства в результате:", correct:"блокады D-рецепторов стриатума", wrong:["активации двигательных зон коры больших полушарий","активации н-холинорецепторов скелетных мышц","активации м-холинорецепторов стриатума"]},
+  {category:"Антипсихотические", question:"Хлорпромазин и норэпинефрин — это:", correct:"физиологические неконкурентные антагонисты", wrong:["синергисты","физиологические конкурентные антагонисты","химические антагонисты"]},
+  {category:"Антипсихотические", question:"Антипсихотические средства применяют для подавления рвоты при:", correct:"лучевой болезни и злокачественных опухолях", wrong:["воздушной и морской болезни","токсикозе беременных","пищевых отравлениях"]},
+  {category:"Антипсихотические", question:"Для нейролептаналгезии применяют комбинацию:", correct:"фентанил + дроперидол", wrong:["морфин + хлорпромазин","фентанил + диазепам","промедол + атаракс"]},
+
+  // 4.8 ОПИОИДНЫЕ АНАЛЬГЕТИКИ
+  {category:"Опиоидные анальгетики", question:"Опиоидные рецепторы (μ, κ, δ) — это циторецепторы:", correct:"ассоциированные с Gi-белком", wrong:["ионных каналов","регуляторы транскрипции","протеинкиназы"]},
+  {category:"Опиоидные анальгетики", question:"Опиоидные анальгетики:", correct:"уменьшают боль любой этиологии", wrong:["селективно уменьшают боль, вызванную воспалением","эффективны только при невропатической боли","действуют только на висцеральную боль"]},
+  {category:"Опиоидные анальгетики", question:"Наиболее выраженное анальгетическое действие оказывает:", correct:"фентанил", wrong:["морфин","бупренорфин","буторфанол"]},
+  {category:"Опиоидные анальгетики", question:"Морфин суживает зрачки в результате:", correct:"активации опиоидных рецепторов в ядре глазодвигательного нерва", wrong:["прямой активации м3-холинорецепторов круговой мышцы радужки","ингибирования холинэстеразы в средах глаза","блокады α1-адренорецепторов радиальной мышцы"]},
+  {category:"Опиоидные анальгетики", question:"Физиологический неконкурентный антагонист морфина — это:", correct:"налоксон", wrong:["атропин","калия перманганат","димеркаптопропансульфонат натрия"]},
+  {category:"Опиоидные анальгетики", question:"Химический антагонист морфина — это:", correct:"калия перманганат", wrong:["атропин","димеркаптопропансульфонат натрия","налоксон"]},
+  {category:"Опиоидные анальгетики", question:"Опиоидный анальгетик с наиболее коротким действием — это:", correct:"фентанил", wrong:["морфин","бупренорфин","буторфанол"]},
+  {category:"Опиоидные анальгетики", question:"Для нейролептаналгезии применяют комбинацию:", correct:"фентанил + дроперидол", wrong:["морфин + хлорпромазин","фентанил + диазепам","тримеперидин + дроперидол"]},
+  {category:"Опиоидные анальгетики", question:"Для атаралгезии применяют комбинацию:", correct:"фентанил + диазепам", wrong:["фентанил + дроперидол","тримеперидин + дроперидол","морфин + реланиум"]},
+  {category:"Опиоидные анальгетики", question:"Опиоидные анальгетики вызывают зависимость:", correct:"психическую и физическую", wrong:["только психическую","только физическую","не вызывают зависимости"]}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+let shuffledQuestions = [];
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initQuiz() {
+  shuffledQuestions = shuffleArray(questions);
+  currentQuestion = 0;
+  score = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  updateStats();
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentQuestion >= shuffledQuestions.length) {
+    showFinal();
+    return;
+  }
+  answered = false;
+  const q = shuffledQuestions[currentQuestion];
+  document.getElementById('category').textContent = q.category;
+  document.getElementById('questionNumber').textContent = `ВОПРОС ${currentQuestion + 1} / ${shuffledQuestions.length}`;
+  document.getElementById('questionText').textContent = q.question;
+
+  const answersContainer = document.getElementById('answers');
+  answersContainer.innerHTML = '';
+
+  const allAnswers = shuffleArray([q.correct, ...q.wrong]);
+  allAnswers.forEach(ans => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = ans;
+    btn.onclick = () => selectAnswer(btn, ans, q);
+    answersContainer.appendChild(btn);
+  });
+
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedback').classList.remove('correct','wrong');
+  document.getElementById('nextBtn').classList.remove('show');
+  updateProgress();
+}
+
+function selectAnswer(btn, selected, q) {
+  if (answered) return;
+  answered = true;
+
+  const buttons = document.querySelectorAll('.answer-btn');
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.correct) b.classList.add('correct');
+  });
+
+  const feedback = document.getElementById('feedback');
+  if (selected === q.correct) {
+    score += 10;
+    correctCount++;
+    feedback.className = 'feedback show correct';
+    feedback.innerHTML = '✅ ВЕРНО! +10 очков 🧪';
+  } else {
+    btn.classList.add('wrong');
+    wrongCount++;
+    feedback.className = 'feedback show wrong';
+    feedback.innerHTML = `❌ НЕВЕРНО!<span class="correct-answer">Правильный ответ: ${q.correct}</span>`;
+  }
+
+  updateStats();
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  showQuestion();
+}
+
+function updateStats() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('correct').textContent = correctCount;
+  document.getElementById('wrong').textContent = wrongCount;
+}
+
+function updateProgress() {
+  const total = shuffledQuestions.length;
+  const percent = (currentQuestion / total) * 100;
+  document.getElementById('progressBar').style.width = percent + '%';
+  document.getElementById('progressText').textContent = `${currentQuestion} / ${total}`;
+}
+
+function showFinal() {
+  document.getElementById('quizContainer').style.display = 'none';
+  document.getElementById('finalScreen').classList.add('show');
+  const total = shuffledQuestions.length;
+  const percent = Math.round((correctCount / total) * 100);
+  document.getElementById('finalScore').textContent = `${correctCount} / ${total}`;
+
+  let message = '';
+  if (percent === 100) message = '🏆 ИДЕАЛЬНО! Ты настоящий Рик Санчез! 🧪';
+  else if (percent >= 80) message = '🌟 Отлично! Межпространственные знания на высоте!';
+  else if (percent >= 60) message = '👍 Хороший результат! Но есть куда расти, Морти!';
+  else if (percent >= 40) message = '🤔 Неплохо, но нужно повторить материал.';
+  else message = '💥 Пора открыть портал в учебник фармакологии!';
+
+  document.getElementById('finalMessage').textContent = message;
+}
+
+function restartQuiz() {
+  document.getElementById('finalScreen').classList.remove('show');
+  document.getElementById('quizContainer').style.display = 'block';
+  initQuiz();
+}
+
+// Курсор-портал (только для десктопа)
+const cursor = document.getElementById('cursor');
+if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+}
+
+// Запуск
+initQuiz();
+</script>
+
+</body>
+</html>
